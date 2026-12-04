@@ -16,6 +16,6 @@ export class HomePage {
   roomCardFor(room: Pick<Room, 'type' | 'roomPrice'>): Locator {
     return this.roomCards
       .filter({ has: this.page.getByRole('heading', { name: room.type, exact: true }) })
-      .filter({ hasText: `£${room.roomPrice}` });
+      .filter({ hasText: new RegExp(`£${room.roomPrice}(?!\\d)`) });
   }
 }

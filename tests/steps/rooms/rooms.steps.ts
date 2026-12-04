@@ -7,7 +7,6 @@ When("the hotel's rooms are requested", async ({ roomsClient, state }) => {
 
 Given('the hotel offers rooms', async ({ roomsClient, state }) => {
   state.rooms = await roomsClient.list();
-  expect(state.rooms.length).toBeGreaterThan(0);
 });
 
 Then('the hotel offers at least one room', async ({ state }) => {
@@ -22,7 +21,8 @@ Then('every room has a price and its features', async ({ state }) => {
 });
 
 Then('the guest sees the rooms on offer', async ({ homePage }) => {
-  await expect(homePage.roomCards.first()).toBeVisible();
+  await expect(homePage.roomCards).not.toHaveCount(0);
+  for (const card of await homePage.roomCards.all()) await expect(card).toBeVisible();
 });
 
 Then('the guest sees every room with its type and price', async ({ homePage, state }) => {
