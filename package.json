@@ -1,0 +1,46 @@
+{
+  "name": "test-automation-typescript",
+  "version": "1.0.0",
+  "description": "Web and API test automation with TypeScript, Playwright and playwright-bdd",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "bddgen": "bddgen",
+    "test": "bddgen && playwright test",
+    "test:web": "bddgen && playwright test --project=web",
+    "test:api": "bddgen && playwright test --project=api",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "report": "playwright show-report"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ZurdenRo/test-automation-typescript.git"
+  },
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/ZurdenRo/test-automation-typescript/issues"
+  },
+  "homepage": "https://github.com/ZurdenRo/test-automation-typescript#readme",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "dotenv": "^18.0.10",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-playwright": "^2.12.2",
+    "playwright-bdd": "^9.2.1",
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "zod": "^4.6.7"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=26"
+  }
+}
