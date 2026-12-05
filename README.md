@@ -15,15 +15,16 @@ cp .env.example .env
 
 ## Running tests
 
-| Command             | What it runs                              |
-| ------------------- | ----------------------------------------- |
-| `npm test`          | All scenarios (`web` + `api` projects)    |
-| `npm run test:web`  | `@web` and `@hybrid` scenarios (Chromium) |
-| `npm run test:api`  | `@api` scenarios (no browser)             |
-| `npm run report`    | Open the Playwright HTML report           |
-| `npm run lint`      | ESLint                                    |
-| `npm run typecheck` | `tsc --noEmit`                            |
-| `npm run format`    | Prettier                                  |
+| Command                | What it runs                              |
+| ---------------------- | ----------------------------------------- |
+| `npm test`             | Your team's scenarios in `tests/`         |
+| `npm run test:example` | The Restful Booker example (`examples/`)  |
+| `npm run test:web`     | `@web` and `@hybrid` scenarios (Chromium) |
+| `npm run test:api`     | `@api` scenarios (no browser)             |
+| `npm run report`       | Open the Playwright HTML report           |
+| `npm run lint`         | ESLint                                    |
+| `npm run typecheck`    | `tsc --noEmit`                            |
+| `npm run format`       | Prettier                                  |
 
 ## Scenario tags
 
@@ -36,14 +37,12 @@ cp .env.example .env
 ## Structure
 
 ```
-config/env.ts         typed environment config (.env, or .env.<ENV> when ENV is set)
-src/web/pages/        Page Objects
-src/api/http-client.ts  shared HTTP client (base URL, token, errors, zod validation)
-src/api/clients/      API Clients (one per resource, built on HttpClient)
-src/api/schemas/      zod schemas (API contract)
-src/fixtures/         Playwright fixtures + Given/When/Then (import from '@fixtures')
-tests/features/<area>/  Gherkin features, grouped by business area
-tests/steps/<area>/     step definitions (tests/steps/common for shared ones)
+src/core/               framework: HttpClient and the base fixtures (do not put app code here)
+src/app/                your team's code: web/pages, api/clients, api/schemas, fixtures
+tests/features/         your Gherkin features, grouped by business area
+tests/steps/            your step definitions
+config/env.ts           typed environment config (.env, or .env.<ENV> when ENV is set)
+examples/restful-booker/  complete example (own playwright config, run in CI); same layout as above
 ```
 
 Steps are declarative and describe behaviour in business terms; UI and HTTP details live in

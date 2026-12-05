@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import type { Room } from '@api/schemas/room.schema';
+import type { Room } from '@example/api/schemas/room.schema';
 
 export class HomePage {
   readonly roomCards: Locator;

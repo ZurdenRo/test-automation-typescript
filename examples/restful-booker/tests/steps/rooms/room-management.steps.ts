@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
-import type { NewRoom } from '@api/schemas/room.schema';
-import { Given, When, Then } from '@fixtures';
+import type { NewRoom } from '@example/api/schemas/room.schema';
+import { Given, When, Then } from '@example/fixtures';
 
 function aRoom(): NewRoom {
   return {

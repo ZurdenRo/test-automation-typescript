@@ -1,4 +1,4 @@
-import type { HttpClient } from '../http-client';
+import type { HttpClient } from '@core/http-client';
 
 const MAX_RETRIES = 2;
 const BACKOFF_MS = 500;

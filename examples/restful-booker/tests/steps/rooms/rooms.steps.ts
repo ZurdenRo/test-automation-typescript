@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { Given, When, Then } from '@fixtures';
+import { Given, When, Then } from '@example/fixtures';
 
 When("the hotel's rooms are requested", async ({ roomsClient, state }) => {
   state.rooms = await roomsClient.list();

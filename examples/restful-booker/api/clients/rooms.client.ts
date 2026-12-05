@@ -1,4 +1,4 @@
-import type { HttpClient } from '../http-client';
+import type { HttpClient } from '@core/http-client';
 import { roomSchema, roomsResponseSchema, type NewRoom, type Room } from '../schemas/room.schema';
 
 export class RoomsClient {
