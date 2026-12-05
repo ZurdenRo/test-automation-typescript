@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import { defineBddProject } from 'playwright-bdd';
-import { config } from '@config';
+import { config } from './config';
 import type { CoreOptions } from '@core/fixtures';
 
 const shared = {

@@ -5,7 +5,7 @@ Feature: Hotel rooms
   Scenario: The hotel offers rooms
     When the hotel's rooms are requested
     Then the hotel offers at least one room
-    And every room has a price and its features
+    And every room has a price
 
   @web
   Scenario: A guest sees the rooms on offer

@@ -1,6 +1,7 @@
 import { createBdd } from 'playwright-bdd';
 import { test as base } from '@core/fixtures';
-import { config } from '@config';
+import { config } from '@example/config';
+import { cookieAuth } from '@core/auth';
 import { HttpClient } from '@core/http-client';
 import { AuthClient } from '@example/api/clients/auth.client';
 import { RoomsClient } from '@example/api/clients/rooms.client';
@@ -46,7 +47,7 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
   homePage: async ({ page }, use) => use(new HomePage(page)),
   roomsClient: async ({ http }, use) => use(new RoomsClient(http)),
   adminRoomsClient: async ({ http, adminToken }, use) => {
-    const rooms = new RoomsClient(http.withToken(adminToken));
+    const rooms = new RoomsClient(http.withAuth(cookieAuth('token', adminToken)));
     const created: number[] = [];
     const create = rooms.create.bind(rooms);
     rooms.create = async (room) => {
