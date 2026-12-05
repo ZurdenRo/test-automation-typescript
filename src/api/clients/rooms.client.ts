@@ -1,16 +1,11 @@
-import type { APIRequestContext } from '@playwright/test';
-import { config } from '@config';
+import type { HttpClient } from '../http-client';
 import { roomsResponseSchema, type Room } from '../schemas/room.schema';
 
 export class RoomsClient {
-  constructor(private readonly request: APIRequestContext) {}
+  constructor(private readonly http: HttpClient) {}
 
-  /** Lists the hotel's rooms. Fails if the call is not successful or breaks the contract. */
+  /** Lists the hotel's rooms. */
   async list(): Promise<Room[]> {
-    const response = await this.request.get(`${config.apiBaseUrl}/room`);
-    if (!response.ok()) {
-      throw new Error(`GET /room responded ${response.status()} ${response.statusText()}`);
-    }
-    return roomsResponseSchema.parse(await response.json()).rooms;
+    return (await this.http.get('/room', roomsResponseSchema)).rooms;
   }
 }

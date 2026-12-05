@@ -38,7 +38,8 @@ cp .env.example .env
 ```
 config/env.ts         typed environment config (.env, or .env.<ENV> when ENV is set)
 src/pages/            Page Objects
-src/api/clients/      API Clients (one per resource)
+src/api/http-client.ts  shared HTTP client (base URL, token, errors, zod validation)
+src/api/clients/      API Clients (one per resource, built on HttpClient)
 src/api/schemas/      zod schemas (API contract)
 src/fixtures/         Playwright fixtures + Given/When/Then (import from '@fixtures')
 tests/features/<area>/  Gherkin features, grouped by business area

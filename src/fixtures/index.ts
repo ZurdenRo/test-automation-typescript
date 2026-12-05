@@ -1,4 +1,6 @@
 import { test as base, createBdd } from 'playwright-bdd';
+import { config } from '@config';
+import { HttpClient } from '@api/http-client';
 import { RoomsClient } from '@api/clients/rooms.client';
 import type { Room } from '@api/schemas/room.schema';
 import { HomePage } from '@pages/home.page';
@@ -10,13 +12,15 @@ type ScenarioState = {
 
 type Fixtures = {
   homePage: HomePage;
+  http: HttpClient;
   roomsClient: RoomsClient;
   state: ScenarioState;
 };
 
 export const test = base.extend<Fixtures>({
   homePage: async ({ page }, use) => use(new HomePage(page)),
-  roomsClient: async ({ request }, use) => use(new RoomsClient(request)),
+  http: async ({ request }, use) => use(new HttpClient(request, { baseUrl: config.apiBaseUrl })),
+  roomsClient: async ({ http }, use) => use(new RoomsClient(http)),
   state: async ({}, use) => use({ rooms: [] }),
 });
 
