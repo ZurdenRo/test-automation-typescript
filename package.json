@@ -7,14 +7,15 @@
   },
   "scripts": {
     "bddgen": "bddgen",
-    "test": "bddgen && playwright test",
-    "test:web": "bddgen && playwright test --project=web",
-    "test:api": "bddgen && playwright test --project=api",
+    "test": "bddgen && playwright test --pass-with-no-tests",
+    "test:web": "bddgen && playwright test --project=web --pass-with-no-tests",
+    "test:api": "bddgen && playwright test --project=api --pass-with-no-tests",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "report": "playwright show-report"
+    "report": "playwright show-report",
+    "test:example": "bddgen -c examples/restful-booker/playwright.config.ts && playwright test -c examples/restful-booker/playwright.config.ts"
   },
   "repository": {
     "type": "git",

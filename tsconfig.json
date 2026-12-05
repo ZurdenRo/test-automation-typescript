@@ -11,11 +11,11 @@
     "types": ["node"],
     "paths": {
       "@config": ["./config/env.ts"],
-      "@web/*": ["./src/web/*"],
-      "@api/*": ["./src/api/*"],
-      "@fixtures": ["./src/fixtures/index.ts"]
+      "@core/*": ["./src/core/*"],
+      "@app/*": ["./src/app/*"],
+      "@example/*": ["./examples/restful-booker/*"]
     }
   },
-  "include": ["config", "src", "tests", "playwright.config.ts", "eslint.config.mjs"],
+  "include": ["config", "src", "tests", "examples", "playwright.config.ts", "eslint.config.mjs"],
   "exclude": ["node_modules", ".features-gen"]
 }

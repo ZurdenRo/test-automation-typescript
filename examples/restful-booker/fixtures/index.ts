@@ -1,10 +1,11 @@
-import { test as base, createBdd } from 'playwright-bdd';
+import { createBdd } from 'playwright-bdd';
+import { test as base } from '@core/fixtures';
 import { config } from '@config';
-import { HttpClient } from '@api/http-client';
-import { AuthClient } from '@api/clients/auth.client';
-import { RoomsClient } from '@api/clients/rooms.client';
-import type { Room } from '@api/schemas/room.schema';
-import { HomePage } from '@web/pages/home.page';
+import { HttpClient } from '@core/http-client';
+import { AuthClient } from '@example/api/clients/auth.client';
+import { RoomsClient } from '@example/api/clients/rooms.client';
+import type { Room } from '@example/api/schemas/room.schema';
+import { HomePage } from '@example/web/pages/home.page';
 
 type ScenarioState = {
   /** Rooms the scenario got from the API, shared between its steps. */
@@ -17,8 +18,6 @@ type ScenarioState = {
 
 type Fixtures = {
   homePage: HomePage;
-  /** Anonymous HTTP client. */
-  http: HttpClient;
   /** Rooms API as an anonymous caller. */
   roomsClient: RoomsClient;
   /** Rooms API as admin. Rooms added through it are removed when the scenario ends. */
@@ -45,7 +44,6 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
     { scope: 'worker' },
   ],
   homePage: async ({ page }, use) => use(new HomePage(page)),
-  http: async ({ request }, use) => use(new HttpClient(request, { baseUrl: config.apiBaseUrl })),
   roomsClient: async ({ http }, use) => use(new RoomsClient(http)),
   adminRoomsClient: async ({ http, adminToken }, use) => {
     const rooms = new RoomsClient(http.withToken(adminToken));

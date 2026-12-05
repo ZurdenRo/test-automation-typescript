@@ -9,11 +9,11 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   {
     ...playwright.configs['flat/recommended'],
-    files: ['tests/**/*.ts', 'src/**/*.ts'],
+    files: ['tests/**/*.ts', 'src/**/*.ts', 'examples/**/*.ts'],
   },
   {
     // Step definitions assert outside `test()` blocks; playwright-bdd wraps them in generated tests.
-    files: ['tests/steps/**/*.ts'],
+    files: ['tests/steps/**/*.ts', 'examples/**/tests/steps/**/*.ts'],
     rules: { 'playwright/no-standalone-expect': 'off' },
   },
   prettier,
