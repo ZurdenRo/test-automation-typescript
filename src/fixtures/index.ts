@@ -3,7 +3,7 @@ import { config } from '@config';
 import { HttpClient } from '@api/http-client';
 import { RoomsClient } from '@api/clients/rooms.client';
 import type { Room } from '@api/schemas/room.schema';
-import { HomePage } from '@pages/home.page';
+import { HomePage } from '@web/pages/home.page';
 
 type ScenarioState = {
   /** Rooms the scenario got from the API, shared between its steps. */

@@ -11,7 +11,7 @@
     "types": ["node"],
     "paths": {
       "@config": ["./config/env.ts"],
-      "@pages/*": ["./src/pages/*"],
+      "@web/*": ["./src/web/*"],
       "@api/*": ["./src/api/*"],
       "@fixtures": ["./src/fixtures/index.ts"]
     }
