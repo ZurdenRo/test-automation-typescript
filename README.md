@@ -51,12 +51,19 @@ in [docs/adr](docs/adr).
 
 ## Environments
 
-Admin credentials default to the demo's public ones; override with `ADMIN_USERNAME` / `ADMIN_PASSWORD`.
-API scenarios that need admin access use the `adminRoomsClient` fixture: one login per worker, and rooms
-it creates are removed when the scenario ends.
+There are no default URLs or credentials: the variables your schema requires must be set, or the run
+stops saying which are missing. Copy `.env.example` to `.env` and fill it in (the schema is `config/env.ts`).
+`ENV=dev npm test` loads `.env.dev` instead. `examples/restful-booker/` has its own `.env.example`
+with the public demo's values (`cp examples/restful-booker/.env.example examples/restful-booker/.env`).
 
-Only one environment is configured for now (`.env`). To add `dev` or `qa`, create `.env.dev` /
-`.env.qa` and run with `ENV=dev npm test`.
+## Authentication
+
+`HttpClient` applies an auth strategy to every request: `cookieAuth`, `bearerAuth`, `basicAuth` or
+`noAuth` (from `@core/auth`). Your app's login lives in your own API Client; see the example's
+`AuthClient` and its worker-scoped `adminToken` fixture (one login per worker).
+
+> The Restful Booker example runs against a public, shared site. Other people's data changes can
+> occasionally make its scenarios fail; this is not a framework fault.
 
 ## Reports
 

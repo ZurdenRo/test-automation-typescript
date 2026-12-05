@@ -1,17 +1,18 @@
 import type { APIRequestContext, APIResponse } from '@playwright/test';
 import type { z } from 'zod';
+import { noAuth, type AuthStrategy } from './auth';
 
 type HttpClientOptions = {
   baseUrl: string;
-  /** Sent as the `token` cookie on every request when present. */
-  token?: string;
+  /** Applied to every request; anonymous when omitted. */
+  auth?: AuthStrategy;
 };
 
 type Method = 'GET' | 'POST' | 'DELETE';
 
 /**
  * Thin wrapper over Playwright's request context shared by every API Client.
- * It owns the base URL, the optional auth token, error handling and zod validation,
+ * It owns the base URL, the auth strategy, error handling and zod validation,
  * so API Clients only describe their resource.
  */
 export class HttpClient {
@@ -20,9 +21,9 @@ export class HttpClient {
     private readonly options: HttpClientOptions,
   ) {}
 
-  /** Same client, authenticated with the given token. */
-  withToken(token: string): HttpClient {
-    return new HttpClient(this.request, { ...this.options, token });
+  /** Same client, authenticated with the given strategy. */
+  withAuth(auth: AuthStrategy): HttpClient {
+    return new HttpClient(this.request, { ...this.options, auth });
   }
 
   /** GET `path`; fails if the call is not successful or the body breaks the schema. */
@@ -42,10 +43,10 @@ export class HttpClient {
 
   /** Sends the request and returns the raw response, whatever its status. */
   async send(method: Method, path: string, body?: unknown): Promise<APIResponse> {
-    return this.request.fetch(`${this.options.baseUrl}${path}`, {
+    return this.request.fetch(`${this.options.baseUrl.replace(/\/$/, '')}${path}`, {
       method,
       data: body,
-      headers: this.options.token ? { Cookie: `token=${this.options.token}` } : {},
+      headers: (this.options.auth ?? noAuth).headers(),
     });
   }
 

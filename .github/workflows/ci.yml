@@ -20,6 +20,10 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npx playwright install --with-deps chromium
+      - name: Create env files from the examples
+        run: |
+          cp .env.example .env
+          cp examples/restful-booker/.env.example examples/restful-booker/.env
       - run: npm test
       - run: npm run test:example
       - uses: actions/upload-artifact@v4
