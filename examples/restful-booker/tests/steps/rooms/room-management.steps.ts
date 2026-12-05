@@ -1,19 +1,6 @@
-import { randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
-import type { NewRoom } from '@example/api/schemas/room.schema';
+import { aRoom } from '@example/api/test-data';
 import { Given, When, Then } from '@example/fixtures';
-
-function aRoom(): NewRoom {
-  return {
-    roomName: `qa-${randomUUID().slice(0, 8)}`,
-    type: 'Single',
-    accessible: false,
-    image: '/images/room1.jpg',
-    description: 'Room added by the automated tests',
-    features: ['WiFi'],
-    roomPrice: 100,
-  };
-}
 
 Given('the admin has added a room', async ({ adminRoomsClient, state }) => {
   state.room = await adminRoomsClient.create(aRoom());
