@@ -16,3 +16,6 @@ export const roomsResponseSchema = z.object({
 });
 
 export type Room = z.infer<typeof roomSchema>;
+
+/** What is needed to add a room; the API assigns the id. */
+export type NewRoom = Omit<Room, 'roomid'>;
