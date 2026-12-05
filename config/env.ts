@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { loadEnv } from '@core/env';
+import { loadEnv } from '@core/load-env';
 
 // Your team's configuration: add the variables your app needs to the schema.
 const env = loadEnv({

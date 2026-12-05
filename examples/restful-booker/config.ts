@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { loadEnv } from '@core/env';
+import { loadEnv } from '@core/load-env';
 
 const env = loadEnv(
   {
