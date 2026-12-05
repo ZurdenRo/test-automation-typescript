@@ -4,7 +4,7 @@ import playwright from 'eslint-plugin-playwright';
 import prettier from 'eslint-config-prettier';
 
 export default tseslint.config(
-  { ignores: ['node_modules', '.features-gen', 'playwright-report', 'test-results'] },
+  { ignores: ['**/node_modules', '**/.features-gen', '**/playwright-report', '**/test-results'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
