@@ -1,4 +1,4 @@
-import type { APIRequestContext } from '@playwright/test';
+import type { APIRequestContext, APIResponse } from '@playwright/test';
 import type { z } from 'zod';
 
 type HttpClientOptions = {
@@ -6,6 +6,8 @@ type HttpClientOptions = {
   /** Sent as the `token` cookie on every request when present. */
   token?: string;
 };
+
+type Method = 'GET' | 'POST' | 'DELETE';
 
 /**
  * Thin wrapper over Playwright's request context shared by every API Client.
@@ -25,16 +27,33 @@ export class HttpClient {
 
   /** GET `path`; fails if the call is not successful or the body breaks the schema. */
   async get<T>(path: string, schema: z.ZodType<T>): Promise<T> {
-    const response = await this.request.get(`${this.options.baseUrl}${path}`, {
-      headers: this.headers(),
-    });
-    if (!response.ok()) {
-      throw new Error(`GET ${path} responded ${response.status()} ${response.statusText()}`);
-    }
-    return schema.parse(await response.json());
+    return schema.parse(await (await this.ok('GET', path)).json());
   }
 
-  private headers(): Record<string, string> {
-    return this.options.token ? { Cookie: `token=${this.options.token}` } : {};
+  /** POST `body` as JSON; fails if the call is not successful or the reply breaks the schema. */
+  async post<T>(path: string, body: unknown, schema: z.ZodType<T>): Promise<T> {
+    return schema.parse(await (await this.ok('POST', path, body)).json());
+  }
+
+  /** DELETE `path`; fails if the call is not successful. */
+  async delete(path: string): Promise<void> {
+    await this.ok('DELETE', path);
+  }
+
+  /** Sends the request and returns the raw response, whatever its status. */
+  async send(method: Method, path: string, body?: unknown): Promise<APIResponse> {
+    return this.request.fetch(`${this.options.baseUrl}${path}`, {
+      method,
+      data: body,
+      headers: this.options.token ? { Cookie: `token=${this.options.token}` } : {},
+    });
+  }
+
+  private async ok(method: Method, path: string, body?: unknown): Promise<APIResponse> {
+    const response = await this.send(method, path, body);
+    if (!response.ok()) {
+      throw new Error(`${method} ${path} responded ${response.status()} ${response.statusText()}`);
+    }
+    return response;
   }
 }

@@ -52,6 +52,10 @@ in [docs/adr](docs/adr).
 
 ## Environments
 
+Admin credentials default to the demo's public ones; override with `ADMIN_USERNAME` / `ADMIN_PASSWORD`.
+API scenarios that need admin access use the `adminRoomsClient` fixture: one login per worker, and rooms
+it creates are removed when the scenario ends.
+
 Only one environment is configured for now (`.env`). To add `dev` or `qa`, create `.env.dev` /
 `.env.qa` and run with `ENV=dev npm test`.
 
