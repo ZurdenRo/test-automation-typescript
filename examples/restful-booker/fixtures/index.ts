@@ -2,7 +2,7 @@ import { createBdd } from 'playwright-bdd';
 import { test as base } from '@core/fixtures';
 import { config } from '@example/config';
 import { cookieAuth } from '@core/auth';
-import { HttpClient } from '@core/http-client';
+import { HttpClient, type HttpError } from '@core/http-client';
 import { AuthClient } from '@example/api/clients/auth.client';
 import { RoomsClient } from '@example/api/clients/rooms.client';
 import type { Room } from '@example/api/schemas/room.schema';
@@ -13,8 +13,8 @@ type ScenarioState = {
   rooms: Room[];
   /** The room the scenario added as admin. */
   room?: Room;
-  /** Why the last attempted call was rejected. */
-  rejection?: string;
+  /** How the API rejected the last attempted call. */
+  rejection?: HttpError;
 };
 
 type Fixtures = {

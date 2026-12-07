@@ -1,4 +1,4 @@
-import type { HttpClient } from '@core/http-client';
+import { HttpError, type HttpClient } from '@core/http-client';
 
 const MAX_RETRIES = 2;
 const BACKOFF_MS = 500;
@@ -12,10 +12,12 @@ export class AuthClient {
    */
   async login(username: string, password: string): Promise<string> {
     for (let attempt = 0; ; attempt++) {
-      const response = await this.http.send('POST', '/auth/login', { username, password });
-      if (response.ok()) return tokenFrom(response.headersArray());
-      if (response.status() < 500 || attempt >= MAX_RETRIES) {
-        throw new Error(`POST /auth/login responded ${response.status()} ${response.statusText()}`);
+      try {
+        const response = await this.http.call('POST', '/auth/login', { username, password });
+        return tokenFrom(response.headersArray());
+      } catch (error) {
+        const transient = error instanceof HttpError && error.status >= 500;
+        if (!transient || attempt >= MAX_RETRIES) throw error;
       }
       await new Promise((resolve) => setTimeout(resolve, BACKOFF_MS * (attempt + 1)));
     }

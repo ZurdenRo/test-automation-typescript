@@ -1,5 +1,5 @@
 import type { Cleanup } from '@core/cleanup';
-import type { HttpClient } from '@core/http-client';
+import { HttpError, type HttpClient } from '@core/http-client';
 import { roomSchema, roomsResponseSchema, type NewRoom, type Room } from '../schemas/room.schema';
 
 export class RoomsClient {
@@ -27,10 +27,8 @@ export class RoomsClient {
 
   /** Like `remove`, but a room that is already gone counts as removed. */
   private async ensureRemoved(roomId: number): Promise<void> {
-    const path = `/room/${roomId}`;
-    const response = await this.http.send('DELETE', path);
-    if (!response.ok() && response.status() !== 404) {
-      throw new Error(`DELETE ${path} responded ${response.status()} ${response.statusText()}`);
-    }
+    await this.remove(roomId).catch((error: unknown) => {
+      if (!(error instanceof HttpError && error.status === 404)) throw error;
+    });
   }
 }
