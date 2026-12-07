@@ -10,6 +10,7 @@
     "test": "bddgen && playwright test --pass-with-no-tests",
     "test:web": "bddgen && playwright test --project=web --pass-with-no-tests",
     "test:api": "bddgen && playwright test --project=api --pass-with-no-tests",
+    "test:core": "playwright test -c src/core/playwright.config.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
