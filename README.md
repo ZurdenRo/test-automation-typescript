@@ -19,6 +19,7 @@ cp .env.example .env
 | ---------------------- | ----------------------------------------- |
 | `npm test`             | Your team's scenarios in `tests/`         |
 | `npm run test:example` | The Restful Booker example (`examples/`)  |
+| `npm run test:core`    | Unit tests of the framework (`src/core/`) |
 | `npm run test:web`     | `@web` and `@hybrid` scenarios (Chromium) |
 | `npm run test:api`     | `@api` scenarios (no browser)             |
 | `npm run report`       | Open the Playwright HTML report           |
@@ -37,7 +38,7 @@ cp .env.example .env
 ## Structure
 
 ```
-src/core/               framework: HttpClient and the base fixtures (do not put app code here)
+src/core/               framework: HttpClient, Cleanup and the base fixtures (do not put app code here)
 src/app/                your team's code: web/pages, api/clients, api/schemas, fixtures
 tests/features/         your Gherkin features, grouped by business area
 tests/steps/            your step definitions
@@ -64,6 +65,13 @@ with the public demo's values (`cp examples/restful-booker/.env.example examples
 
 > The Restful Booker example runs against a public, shared site. Other people's data changes can
 > occasionally make its scenarios fail; this is not a framework fault.
+
+## Cleanup
+
+An API Client that creates data takes the `cleanup` fixture and registers how to undo it:
+`cleanup.defer('remove room 7', () => ...)`. When the scenario ends the undos run, newest first.
+A failed undo does not fail the scenario; it shows in the report as a `cleanup failed` annotation.
+See the example's `RoomsClient`.
 
 ## Reports
 

@@ -47,3 +47,7 @@ _Avoid_: Service, API helper, endpoint wrapper
 **Environment**:
 A deployed instance of the system under test that scenarios run against (e.g. dev, qa).
 _Avoid_: Stage, server, instance
+
+**Cleanup**:
+Undoing, once a scenario ends, the data that scenario created in the Environment, so the next scenario starts from the same state.
+_Avoid_: Teardown, rollback, reset

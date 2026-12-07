@@ -21,7 +21,7 @@ type Fixtures = {
   homePage: HomePage;
   /** Rooms API as an anonymous caller. */
   roomsClient: RoomsClient;
-  /** Rooms API as admin. Rooms added through it are removed when the scenario ends. */
+  /** Rooms API as admin. */
   adminRoomsClient: RoomsClient;
   state: ScenarioState;
 };
@@ -45,20 +45,9 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
     { scope: 'worker' },
   ],
   homePage: async ({ page }, use) => use(new HomePage(page)),
-  roomsClient: async ({ http }, use) => use(new RoomsClient(http)),
-  adminRoomsClient: async ({ http, adminToken }, use) => {
-    const rooms = new RoomsClient(http.withAuth(cookieAuth('token', adminToken)));
-    const created: number[] = [];
-    const create = rooms.create.bind(rooms);
-    rooms.create = async (room) => {
-      const added = await create(room);
-      created.push(added.roomid);
-      return added;
-    };
-    await use(rooms);
-    const remove = rooms.remove.bind(rooms);
-    for (const id of created) await remove(id).catch(() => {});
-  },
+  roomsClient: async ({ http, cleanup }, use) => use(new RoomsClient(http, cleanup)),
+  adminRoomsClient: async ({ http, cleanup, adminToken }, use) =>
+    use(new RoomsClient(http.withAuth(cookieAuth('token', adminToken)), cleanup)),
   state: async ({}, use) => use({ rooms: [] }),
 });
 
