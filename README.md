@@ -15,25 +15,25 @@ cp .env.example .env
 
 ## Running tests
 
-| Command                | What it runs                              |
-| ---------------------- | ----------------------------------------- |
-| `npm test`             | Your team's scenarios in `tests/`         |
-| `npm run test:example` | The Restful Booker example (`examples/`)  |
-| `npm run test:core`    | Unit tests of the framework (`src/core/`) |
-| `npm run test:web`     | `@web` and `@hybrid` scenarios (Chromium) |
-| `npm run test:api`     | `@api` scenarios (no browser)             |
-| `npm run report`       | Open the Playwright HTML report           |
-| `npm run lint`         | ESLint                                    |
-| `npm run typecheck`    | `tsc --noEmit`                            |
-| `npm run format`       | Prettier                                  |
+| Command                | What it runs                                  |
+| ---------------------- | --------------------------------------------- |
+| `npm test`             | Your team's scenarios in `tests/`             |
+| `npm run test:example` | The Restful Booker example (`examples/`)      |
+| `npm run test:core`    | Unit tests of the framework (`src/core/`)     |
+| `npm run test:web`     | `@web` and `@hybrid` scenarios, every browser |
+| `npm run test:api`     | `@api` scenarios (no browser)                 |
+| `npm run report`       | Open the Playwright HTML report               |
+| `npm run lint`         | ESLint                                        |
+| `npm run typecheck`    | `tsc --noEmit`                                |
+| `npm run format`       | Prettier                                      |
 
 ## Scenario tags
 
 | Tag       | Layer(s)       | Playwright project |
 | --------- | -------------- | ------------------ |
 | `@api`    | API only       | `api`              |
-| `@web`    | Web UI only    | `web`              |
-| `@hybrid` | Web UI and API | `web`              |
+| `@web`    | Web UI only    | `web-<browser>`    |
+| `@hybrid` | Web UI and API | `web-<browser>`    |
 
 ## Structure
 
@@ -56,6 +56,24 @@ There are no default URLs or credentials: the variables your schema requires mus
 stops saying which are missing. Copy `.env.example` to `.env` and fill it in (the schema is `config/env.ts`).
 `ENV=dev npm test` loads `.env.dev` instead. `examples/restful-booker/` has its own `.env.example`
 with the public demo's values (`cp examples/restful-booker/.env.example examples/restful-booker/.env`).
+
+`BROWSERS` picks the browsers for Web and Hybrid Scenarios: `chrome` (default), `edge`, or `chrome,edge`,
+one `web-<browser>` project each. Playwright installs Edge only on Ubuntu and Debian
+(`npx playwright install msedge`); CI runs both.
+
+## Playwright config
+
+`playwright.config.ts` is one call to `defineScenarioConfig` (from `@core/scenario-config`), which owns the
+tag-to-project rules above, retries, traces and the HTML report. To change something, spread its result:
+`export default { ...defineScenarioConfig({ ... }), retries: 2 }`. `webBaseUrl` and `apiBaseUrl` are optional
+for projects without a web UI or an API.
+
+**Several APIs**: `apiBaseUrl` is the main one, used by the `http` fixture. For another, add its URL to
+`config/env.ts` and build its client in your fixtures:
+
+```ts
+billingHttp: async ({ request }, use) => use(new HttpClient(request, { baseUrl: config.billingApiUrl })),
+```
 
 ## Authentication
 
