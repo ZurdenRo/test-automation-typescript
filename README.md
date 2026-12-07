@@ -63,6 +63,9 @@ with the public demo's values (`cp examples/restful-booker/.env.example examples
 `noAuth` (from `@core/auth`). Your app's login lives in your own API Client; see the example's
 `AuthClient` and its worker-scoped `adminToken` fixture (one login per worker).
 
+A non-2xx reply throws `HttpError` (from `@core/http-client`) with its `status`, `method`, `path`
+and parsed `body`: assert on those, not on the message. `send()` returns the raw response instead.
+
 > The Restful Booker example runs against a public, shared site. Other people's data changes can
 > occasionally make its scenarios fail; this is not a framework fault.
 

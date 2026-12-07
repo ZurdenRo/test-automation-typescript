@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test';
+import { HttpError } from '@core/http-client';
 import { aRoom } from '@example/api/test-data';
 import { Given, When, Then } from '@example/fixtures';
 
@@ -15,8 +16,9 @@ When('the admin removes that room', async ({ adminRoomsClient, state }) => {
 });
 
 When('someone without admin access tries to add a room', async ({ roomsClient, state }) => {
-  await roomsClient.create(aRoom()).catch((error: Error) => {
-    state.rejection = error.message;
+  await roomsClient.create(aRoom()).catch((error: unknown) => {
+    if (!(error instanceof HttpError)) throw error;
+    state.rejection = error;
   });
 });
 
@@ -31,5 +33,5 @@ Then('the hotel no longer offers that room', async ({ roomsClient, state }) => {
 });
 
 Then('the hotel rejects it as forbidden', async ({ state }) => {
-  expect(state.rejection, 'the call should have been rejected').toContain('403');
+  expect(state.rejection?.status, 'the call should have been rejected').toBe(403);
 });
