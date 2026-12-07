@@ -8,6 +8,8 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      BROWSERS: chrome,edge
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -20,7 +22,7 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm run test:core
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium msedge
       - name: Create env files from the examples
         run: |
           cp .env.example .env
