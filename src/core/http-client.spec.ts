@@ -9,12 +9,21 @@ import { HttpClient, HttpError } from './http-client';
 let server: Server;
 let baseUrl: string;
 
+// How many times each path has been requested, to tell retries from single calls.
+const hits = new Map<string, number>();
+
 test.beforeAll(async () => {
   server = createServer((req, res) => {
+    const key = `${req.method} ${req.url}`;
+    const hit = (hits.get(key) ?? 0) + 1;
+    hits.set(key, hit);
     const json = (status: number, body: unknown) =>
       res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
     if (req.url === '/item') json(200, { id: 1 });
     else if (req.url === '/forbidden') json(403, { error: 'admin only' });
+    else if (req.url === '/flaky' && hit <= 2) json(500, { error: 'idle' });
+    else if (req.url === '/flaky') json(200, { id: 1 });
+    else if (req.url === '/down') json(503, { error: 'down' });
     else if (req.url === '/broken') res.writeHead(502).end('bad gateway');
     else if (req.url === '/whoami') json(200, { auth: req.headers.authorization ?? null });
     else json(404, { error: 'not found' });
@@ -68,5 +77,39 @@ test('applies the auth strategy to every request', async ({ request }) => {
   expect(await anonymous.get('/whoami', z.object({ auth: z.null() }))).toEqual({ auth: null });
   expect(await authed.get('/whoami', z.object({ auth: z.string() }))).toEqual({
     auth: 'Bearer abc',
+  });
+});
+
+test.describe('transient 5xx', () => {
+  test('GET retries and returns the reply once the server recovers', async ({ request }) => {
+    const http = new HttpClient(request, { baseUrl, backoffMs: 1 });
+    expect(await http.get('/flaky', item)).toEqual({ id: 1 });
+    expect(hits.get('GET /flaky')).toBe(3);
+  });
+
+  test('GET gives up after two retries with the last HttpError', async ({ request }) => {
+    const http = new HttpClient(request, { baseUrl, backoffMs: 1 });
+    await expect(http.get('/down', item)).rejects.toMatchObject({ status: 503 });
+    expect(hits.get('GET /down')).toBe(3);
+  });
+
+  test('POST and DELETE are not retried unless asked', async ({ request }) => {
+    const http = new HttpClient(request, { baseUrl, backoffMs: 1 });
+    await expect(http.post('/down', {}, item)).rejects.toBeInstanceOf(HttpError);
+    await expect(http.delete('/down')).rejects.toBeInstanceOf(HttpError);
+    expect(hits.get('POST /down')).toBe(1);
+    expect(hits.get('DELETE /down')).toBe(1);
+  });
+
+  test('POST retries when the caller says it is safe to repeat', async ({ request }) => {
+    const http = new HttpClient(request, { baseUrl, backoffMs: 1 });
+    expect(await http.post('/flaky', {}, item, { retry: true })).toEqual({ id: 1 });
+    expect(hits.get('POST /flaky')).toBe(3);
+  });
+
+  test('a 4xx is never retried', async ({ request }) => {
+    const http = new HttpClient(request, { baseUrl, backoffMs: 1 });
+    await expect(http.get('/missing', item)).rejects.toMatchObject({ status: 404 });
+    expect(hits.get('GET /missing')).toBe(1);
   });
 });

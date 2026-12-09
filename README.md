@@ -79,10 +79,14 @@ billingHttp: async ({ request }, use) => use(new HttpClient(request, { baseUrl: 
 
 `HttpClient` applies an auth strategy to every request: `cookieAuth`, `bearerAuth`, `basicAuth` or
 `noAuth` (from `@core/auth`). Your app's login lives in your own API Client; see the example's
-`AuthClient` and its worker-scoped `adminToken` fixture (one login per worker).
+`AuthClient` (its `login` returns the strategy) and the worker-scoped `adminAuth` fixture (one login per worker).
 
 A non-2xx reply throws `HttpError` (from `@core/http-client`) with its `status`, `method`, `path`
 and parsed `body`: assert on those, not on the message. `send()` returns the raw response instead.
+
+A 5xx is treated as transient: `GET` is retried up to twice with a growing pause. `POST` and `DELETE`
+are retried only when the call passes `{ retry: true }`, because a `POST` that failed with a 5xx may
+still have created something; use it for calls that are safe to repeat (the example's login does).
 
 > The Restful Booker example runs against a public, shared site. Other people's data changes can
 > occasionally make its scenarios fail; this is not a framework fault.

@@ -1,7 +1,7 @@
 import { createBdd } from 'playwright-bdd';
 import { test as base } from '@core/fixtures';
 import { config } from '@example/config';
-import { cookieAuth } from '@core/auth';
+import type { AuthStrategy } from '@core/auth';
 import { HttpClient, type HttpError } from '@core/http-client';
 import { AuthClient } from '@example/api/clients/auth.client';
 import { RoomsClient } from '@example/api/clients/rooms.client';
@@ -19,6 +19,8 @@ type ScenarioState = {
 
 type Fixtures = {
   homePage: HomePage;
+  /** HTTP client for the API, authenticated as admin. */
+  adminHttp: HttpClient;
   /** Rooms API as an anonymous caller. */
   roomsClient: RoomsClient;
   /** Rooms API as admin. */
@@ -27,12 +29,12 @@ type Fixtures = {
 };
 
 type WorkerFixtures = {
-  /** Admin session token: one login per worker, shared by its scenarios. */
-  adminToken: string;
+  /** How to authenticate as admin: one login per worker, shared by its scenarios. */
+  adminAuth: AuthStrategy;
 };
 
 export const test = base.extend<Fixtures, WorkerFixtures>({
-  adminToken: [
+  adminAuth: [
     async ({ playwright }, use) => {
       const request = await playwright.request.newContext();
       try {
@@ -46,8 +48,8 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
   ],
   homePage: async ({ page }, use) => use(new HomePage(page)),
   roomsClient: async ({ http, cleanup }, use) => use(new RoomsClient(http, cleanup)),
-  adminRoomsClient: async ({ http, cleanup, adminToken }, use) =>
-    use(new RoomsClient(http.withAuth(cookieAuth('token', adminToken)), cleanup)),
+  adminHttp: async ({ http, adminAuth }, use) => use(http.withAuth(adminAuth)),
+  adminRoomsClient: async ({ adminHttp, cleanup }, use) => use(new RoomsClient(adminHttp, cleanup)),
   state: async ({}, use) => use({ rooms: [] }),
 });
 

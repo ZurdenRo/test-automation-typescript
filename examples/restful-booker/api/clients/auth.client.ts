@@ -1,26 +1,22 @@
-import { HttpError, type HttpClient } from '@core/http-client';
-
-const MAX_RETRIES = 2;
-const BACKOFF_MS = 500;
+import type { AuthStrategy } from '@core/auth';
+import { cookieAuth } from '@core/auth';
+import type { HttpClient } from '@core/http-client';
 
 export class AuthClient {
   constructor(private readonly http: HttpClient) {}
 
   /**
-   * Logs in and returns the session token. The demo site sometimes answers 5xx
-   * (a gateway hiccup), so only those are retried, a few times with a short backoff.
+   * Logs in and returns how to authenticate as that user. Logging in again is harmless,
+   * so a transient 5xx from the demo site is retried.
    */
-  async login(username: string, password: string): Promise<string> {
-    for (let attempt = 0; ; attempt++) {
-      try {
-        const response = await this.http.call('POST', '/auth/login', { username, password });
-        return tokenFrom(response.headersArray());
-      } catch (error) {
-        const transient = error instanceof HttpError && error.status >= 500;
-        if (!transient || attempt >= MAX_RETRIES) throw error;
-      }
-      await new Promise((resolve) => setTimeout(resolve, BACKOFF_MS * (attempt + 1)));
-    }
+  async login(username: string, password: string): Promise<AuthStrategy> {
+    const response = await this.http.call(
+      'POST',
+      '/auth/login',
+      { username, password },
+      { retry: true },
+    );
+    return cookieAuth('token', tokenFrom(response.headersArray()));
   }
 }
 
